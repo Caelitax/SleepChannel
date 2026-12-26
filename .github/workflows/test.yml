@@ -1,0 +1,21 @@
+name: Prueba
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Instalar FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Comprobar versiones
+        run: |
+          python3 --version
+          ffmpeg -version
+
+      - name: Crear audio de prueba
+        run: |
+          ffmpeg -f lavfi -i anoisesrc=color=brown:duration=5 prueba.wav
+          ls -lh prueba.wav

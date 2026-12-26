@@ -1,0 +1,24 @@
+name: Audio
+
+on:
+  workflow_dispatch:
+
+jobs:
+  audio:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Instalar FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Generar lluvia
+        run: |
+          python3 src/generar_audio.py 1
+          ffmpeg -i lluvia.wav -c:a aac -b:a 128k lluvia.m4a
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: lluvia.m4a
+          archive: false
+          retention-days: 3

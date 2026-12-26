@@ -1,0 +1,28 @@
+name: Terror
+
+on:
+  workflow_dispatch:
+
+jobs:
+  terror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Instalar
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          python3 -m venv venv
+          venv/bin/pip install piper-tts==1.8.0 pillow==11.3.0
+
+      - name: Crear video
+        run: |
+          venv/bin/python -m piper.download_voices es_MX-ald-medium
+          venv/bin/python src/escena.py
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: terror.mp4
+          archive: false
+          retention-days: 3

@@ -1,0 +1,31 @@
+name: Video
+
+on:
+  workflow_dispatch:
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Instalar FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Crear video
+        shell: bash
+        run: |
+          python3 src/generar_audio.py 1
+          python3 src/generar_video.py 1 | ffmpeg -f rawvideo \
+            -pix_fmt rgb24 -s 1280x720 -r 20 -i - \
+            -c:v libx264 -pix_fmt yuv420p bucle.mp4
+          ffmpeg -stream_loop -1 -i bucle.mp4 -i lluvia.wav \
+            -t 30 -c:v copy -af loudnorm=I=-24:TP=-3 \
+            -ar 44100 -c:a aac -b:a 128k \
+            -movflags +faststart video.mp4
+
+      - uses: actions/upload-artifact@v7
+        with:
+          path: video.mp4
+          archive: false
+          retention-days: 3
